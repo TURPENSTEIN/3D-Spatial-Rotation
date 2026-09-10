@@ -87,12 +87,12 @@
             justify-content: space-between;
             align-items: center;
 
-            z-index: 10;
+            z-index: 100; /* Increased to stay above EVERYTHING */
 
             height: 64px;
 
             flex-shrink: 0;
-            position: relative; /* Added for absolute centering of community link */
+            position: relative;
         }
 
         h1 {
@@ -186,7 +186,7 @@
             top: 0;
             left: 0;
             width: 100%;
-            height: 16px; /* Increased to fit text clearly */
+            height: 16px;
             background: #1e293b;
             z-index: 40;
             box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
@@ -210,7 +210,7 @@
 
         #stat-timer {
             position: relative;
-            z-index: 45; /* Above the fill */
+            z-index: 45;
             color: #ffffff;
             font-family: monospace;
             font-size: 11px;
@@ -396,100 +396,87 @@
         }
 
         /* ============================================================
-           SETTINGS
+           SETTINGS (Vertical Sidebar Layout)
            ============================================================ */
 
         .settings-panel {
             position: absolute;
-
-            bottom: 16px;
-            right: 16px;
-
-            background:
-                rgba(19, 27, 46, 0.9);
-
-            border:
-                1px solid var(--card-border);
-
-            padding: 12px 16px;
-
-            border-radius: 12px;
-
+            top: 16px;
+            right: 0;
+            bottom: 0;
+            width: 280px;
+            background: rgba(19, 27, 46, 0.95);
+            border-left: 1px solid var(--card-border);
+            padding: 24px;
             display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 95; /* Increased to sit OVER pause and history overlays, but under header */
+            font-size: 13px;
+            align-items: stretch;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+            box-shadow: -4px 0 15px rgba(0, 0, 0, 0.3);
+        }
 
-            gap: 16px;
+        .settings-panel.open {
+            transform: translateX(0);
+        }
 
-            z-index: 5;
-
-            font-size: 12px;
-
-            align-items: center;
-
-            flex-wrap: wrap;
+        .settings-panel h3 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            color: var(--text-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
         .settings-panel label {
             display: flex;
-
             align-items: center;
-
-            gap: 8px;
-
+            gap: 10px;
             color: var(--text-muted);
-
             cursor: pointer;
         }
 
         .settings-panel input[type="checkbox"] {
-            accent-color:
-                var(--accent);
+            accent-color: var(--accent);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
         }
 
         .settings-control {
             display: flex;
-
             align-items: center;
-
+            justify-content: space-between;
             gap: 8px;
-
             color: var(--text-muted);
-
             white-space: nowrap;
         }
 
         .settings-control input[type="range"] {
-            width: 110px;
-
-            accent-color:
-                var(--accent);
-
+            width: 100px;
+            accent-color: var(--accent);
             cursor: pointer;
         }
 
         .settings-control input[type="number"] {
-            width: 58px;
-
-            padding: 5px 6px;
-
-            border:
-                1px solid var(--card-border);
-
+            width: 60px;
+            padding: 6px 8px;
+            border: 1px solid var(--card-border);
             border-radius: 6px;
-
             background: #0b1220;
-
             color: var(--text-color);
-
             font: inherit;
+            text-align: center;
         }
 
         .settings-value {
-            min-width: 38px;
-
+            min-width: 40px;
             color: var(--text-color);
-
             font-weight: 700;
-
             text-align: right;
         }
 
@@ -513,7 +500,7 @@
         .session-button {
             width: auto;
 
-            min-width: 120px;
+            min-width: 100px;
 
             padding: 9px 16px;
 
@@ -521,7 +508,7 @@
         }
 
         /* ============================================================
-           PAUSE + ANALYTICS (targeted additions)
+           PAUSE + ANALYTICS 
            ============================================================ */
         #pause-overlay {
             z-index: 60;
@@ -621,6 +608,12 @@
             #history-overlay .modal {
                 padding: 20px;
             }
+            
+            /* Responsive settings panel */
+            .settings-panel {
+                width: 100%;
+                border-left: none;
+            }
         }
 
         /* ============================================================
@@ -631,11 +624,8 @@
 
             header {
                 padding: 10px 14px;
-
                 height: auto;
-
                 min-height: 64px;
-
                 gap: 10px;
             }
 
@@ -645,9 +635,7 @@
 
             .dashboard {
                 gap: 10px;
-
                 flex-wrap: wrap;
-
                 justify-content: flex-end;
             }
 
@@ -661,34 +649,11 @@
 
             .instruction-bar {
                 top: 24px;
-
-                max-width:
-                    calc(100% - 24px);
-
+                max-width: calc(100% - 24px);
                 padding: 8px 12px;
-
                 font-size: 11px;
-
                 overflow: hidden;
-
                 text-overflow: ellipsis;
-            }
-
-            .settings-panel {
-                left: 10px;
-                right: 10px;
-
-                bottom: 10px;
-
-                justify-content: center;
-
-                gap: 9px 12px;
-
-                padding: 9px 10px;
-            }
-
-            .settings-control input[type="range"] {
-                width: 85px;
             }
         }
 
@@ -711,32 +676,14 @@
             }
 
             .session-button {
-                min-width: 96px;
-
-                padding:
-                    8px 10px;
-            }
-
-            .settings-panel {
-                font-size: 10px;
-            }
-
-            .settings-control input[type="number"] {
-                width: 50px;
+                min-width: 80px;
+                padding: 8px 10px;
             }
         }
 
         @media (orientation: portrait) and (max-width: 600px) {
-
-            .settings-panel {
-                max-height: 92px;
-
-                overflow-y: auto;
-            }
-
             .instruction-bar {
-                max-width:
-                    calc(100% - 20px);
+                max-width: calc(100% - 20px);
             }
         }
     </style>
@@ -786,6 +733,13 @@
                 id="btn-history"
             >
                 History
+            </button>
+            
+            <button
+                class="btn session-button"
+                id="btn-settings"
+            >
+                Settings
             </button>
 
             <div class="stat-box">
@@ -884,10 +838,12 @@
 
 
         <!-- ========================================================
-             SETTINGS
+             SETTINGS (Now a vertical Side Panel)
              ======================================================== -->
 
-        <div class="settings-panel">
+        <div class="settings-panel" id="settings-panel">
+            
+            <h3>Settings</h3>
 
             <label>
                 <input
@@ -917,7 +873,24 @@
                 >
                 Adaptive Difficulty
             </label>
+            
+            <div class="settings-control">
 
+                <span>
+                    Start Level
+                </span>
+
+                <input
+                    type="number"
+                    id="start-level"
+                    min="0"
+                    max="30"
+                    value="0"
+                    step="1"
+                    aria-label="Starting Level"
+                >
+
+            </div>
 
             <div class="settings-control">
 
@@ -944,6 +917,23 @@
 
             </div>
 
+            <div class="settings-control">
+
+                <span>
+                    Trial Time (sec)
+                </span>
+
+                <input
+                    type="number"
+                    id="trial-seconds"
+                    min="3"
+                    max="60"
+                    value="15"
+                    step="1"
+                    aria-label="Trial duration in seconds"
+                >
+
+            </div>
 
             <div class="settings-control">
 
@@ -1628,13 +1618,6 @@
         /*
          * Calculate the world-space grid based on the current
          * viewport aspect ratio.
-         *
-         * The original fixed values:
-         *
-         *     -7.5 / 0 / +7.5
-         *     -3.8 / +3.8
-         *
-         * are deliberately removed.
          */
 
         function updateResponsiveLayout() {
@@ -1924,10 +1907,6 @@
             return matrices;
         })();
 
-        // Generate the canonical coordinate string for every one of the
-        // 24 possible rigid orientations of a block path. Translation is
-        // removed after rotation so absolute position never affects shape
-        // identity. Each orientation is independently sorted lexicographically.
         function getNormalizedOrientations(blockPath) {
             return ROTATION_MATRICES.map(matrix => {
                 const rotated = blockPath.map(([x, y, z]) => [
@@ -1952,8 +1931,6 @@
             });
         }
 
-        // Two paths are rotationally identical iff their normalized
-        // orientation sets have at least one exact match.
         function areRotationallyEqual(pathA, pathB) {
             const orientationsA = getNormalizedOrientations(pathA);
             const orientationsB = new Set(getNormalizedOrientations(pathB));
@@ -2096,66 +2073,27 @@
 
         function getDifficultySettings() {
 
-            const adaptiveEnabled =
-                document
-                    .getElementById(
-                        'chk-adaptive'
-                    )
-                    .checked;
+            const adaptiveEnabled = document.getElementById('chk-adaptive').checked;
+            const manualSpeed = baseRotationMultiplier;
+            const userTrialTime = parseInt(document.getElementById('trial-seconds').value, 10) || 15;
 
-
-            const manualSpeed =
-                baseRotationMultiplier;
-
-
-            if (
-                !adaptiveEnabled
-            ) {
-
+            if (!adaptiveEnabled) {
                 return {
-
-                    level: 0,
-
-                    numCubes: 10,
-
-                    speedScale:
-                        0.008 *
-                        manualSpeed,
-
-                    trialSeconds: 15
-
+                    level: adaptiveLevel, 
+                    numCubes: Math.min(10 + adaptiveLevel * 2, 30),
+                    speedScale: (0.008 + adaptiveLevel * 0.0012) * manualSpeed,
+                    trialSeconds: userTrialTime
                 };
-
             }
 
-            const baseAdaptiveTime = Math.max(4, 15 - adaptiveLevel * 1.1);
+            const baseAdaptiveTime = Math.max(4, userTrialTime - adaptiveLevel * 1.1);
             const finalTrialSeconds = Math.max(3, baseAdaptiveTime + timeModifier);
 
             return {
-
-                level:
-                    adaptiveLevel,
-
-                numCubes:
-                    Math.min(
-                        10 +
-                            adaptiveLevel *
-                            2,
-
-                        30
-                    ),
-
-                speedScale:
-
-                    (
-                        0.008 +
-                        adaptiveLevel *
-                            0.0012
-                    ) *
-                    manualSpeed,
-
+                level: adaptiveLevel,
+                numCubes: Math.min(10 + adaptiveLevel * 2, 30),
+                speedScale: (0.008 + adaptiveLevel * 0.0012) * manualSpeed,
                 trialSeconds: finalTrialSeconds
-
             };
         }
 
@@ -2268,7 +2206,7 @@
                 adaptiveLevel =
                     Math.min(
                         adaptiveLevel + 1,
-                        10
+                        30
                     );
 
 
@@ -2488,12 +2426,8 @@
             const settings = getDifficultySettings();
             const numCubes = settings.numCubes;
 
-            // Rule A: generate TARGET_A. The explicit mirror has been removed
-            // to ensure there are only ever exactly 2 shapes that make a pair.
             let pathA = generateComplexPath(numCubes);
 
-            // Rule B: every distractor must be rotationally distinct from
-            // TARGET_A and every previously accepted distractor.
             const acceptedPaths = [pathA];
             const distractorPaths = [];
 
@@ -2559,21 +2493,6 @@
         // ============================================================
         // SELECTION
         // ============================================================
-
-        /*
-         * OrbitControls owns the actual drag gesture.
-         *
-         * We only select when the pointer goes down and up without
-         * meaningful movement.
-         *
-         * This prevents:
-         *
-         *     drag -> accidental selection
-         *
-         * while preserving:
-         *
-         *     tap -> selection
-         */
 
         let pointerDownPosition =
             null;
@@ -3200,9 +3119,8 @@
             trialNumber =
                 0;
 
-
-            adaptiveLevel =
-                0;
+            // Fetch explicitly selected starting level from UI Setting
+            adaptiveLevel = parseInt(document.getElementById('start-level').value, 10) || 0;
 
             consecutiveWins = 0;
             
@@ -3314,6 +3232,9 @@
                 )
                 .innerText =
                 'Stop Session';
+                
+            // Close the settings sidebar when session starts
+            document.getElementById('settings-panel').classList.remove('open');
 
 
             startSessionTimer();
@@ -3348,6 +3269,7 @@
 
             document.getElementById('pause-overlay').style.display = 'flex';
             document.getElementById('btn-pause').innerText = 'Resume';
+            
             updateDashboard();
         }
 
@@ -3370,6 +3292,10 @@
 
             document.getElementById('pause-overlay').style.display = 'none';
             document.getElementById('btn-pause').innerText = 'Pause';
+            
+            // Hide settings panel when resuming
+            document.getElementById('settings-panel').classList.remove('open');
+            
             startSessionTimer(true);
 
             // A resolved trial does not need its countdown restarted.
@@ -3379,9 +3305,6 @@
             updateDashboard();
         }
 
-        // ============================================================
-        // STOP SESSION
-        // ============================================================
         // ============================================================
         // STOP SESSION
         // ============================================================
@@ -3438,7 +3361,7 @@
             peakLevelThisSession = Math.max(peakLevelThisSession, adaptiveLevel);
 
             document.getElementById('end-summary').innerText =
-                `Total Solved: ${score} | Accuracy: ${acc}% | Trials: ${totalAttempts} | Time: ${completedMins}:${completedSecs}`;
+                `Total Solved: ${score} | Accuracy: ${acc}\% \vert{} Trials:${totalAttempts} | Time: ${completedMins}:${completedSecs}`;
 
             if (!sessionLogSaved) {
                 saveSessionLog({
@@ -3454,6 +3377,9 @@
 
             document.getElementById('end-overlay').style.display = 'flex';
             document.getElementById('btn-session-toggle').innerText = 'Start Session';
+            
+            // Pop open settings after completion
+            document.getElementById('settings-panel').classList.add('open');
         }
 
         // ============================================================
@@ -3536,411 +3462,150 @@
             }
 
             drawSeries(data.map(d => Number(d.accuracy) || 0), yForPct, []);
-            drawSeries(data.map(d => Number(d.score) || 0), yForScore, [5, 4]);
+            drawSeries(data.map(d => Number(d.score) || 0), yForScore, [4, 4]);
 
-            ctx.font = '10px sans-serif';
-            ctx.fillStyle = '#3b82f6';
-            ctx.fillText('Accuracy', pad.left, 13);
-            ctx.fillStyle = '#f59e0b';
-            ctx.fillText('Score', pad.left + 62, 13);
-
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '9px monospace';
-            ctx.textAlign = 'right';
-            ctx.fillText(`${maxScore}`, width - 4, pad.top + 3);
-            ctx.fillText('0', width - 4, height - pad.bottom + 3);
+            for (let i = 0; i <= 4; i++) {
+                const y = pad.top + plotH * (i / 4);
+                ctx.fillStyle = '#f59e0b';
+                ctx.font = '10px monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(Math.round(maxScore * (4 - i) / 4).toString(), width - 5, y + 3);
+            }
             ctx.textAlign = 'left';
-        }
 
-        function renderHistoryDashboard() {
-            const history = loadSessionHistory();
-            const sessions = history.length;
-            const highScore = sessions ? Math.max(...history.map(d => Number(d.score) || 0)) : 0;
-            const overallAccuracy = sessions
-                ? Math.round(history.reduce((sum, d) => sum + (Number(d.accuracy) || 0), 0) / sessions)
-                : 0;
-            const peakLevel = sessions ? Math.max(...history.map(d => Number(d.maxLevel) || 0)) : 0;
-
-            document.getElementById('analytics-sessions').innerText = sessions;
-            document.getElementById('analytics-high-score').innerText = highScore;
-            document.getElementById('analytics-avg-accuracy').innerText = `${overallAccuracy}%`;
-            document.getElementById('analytics-peak-level').innerText = peakLevel;
-
-            const tbody = document.getElementById('history-table-body');
-            tbody.innerHTML = '';
-            history.slice().reverse().forEach(log => {
-                const tr = document.createElement('tr');
-                const date = new Date(log.date);
-                const dateText = Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
-                const cells = [
-                    dateText,
-                    String(Number(log.score) || 0),
-                    `${Number(log.accuracy) || 0}%`,
-                    String(Number(log.maxLevel) || 0),
-                    String(Number(log.totalTrials) || 0),
-                    `${Math.round(Number(log.averageResponseTime) || 0)} ms`
-                ];
-                cells.forEach(value => {
-                    const td = document.createElement('td');
-                    td.textContent = value;
-                    tr.appendChild(td);
-                });
-                tbody.appendChild(tr);
+            data.forEach((d, i) => {
+                const x = xFor(i);
+                ctx.fillStyle = '#3b82f6';
+                const ay = yForPct(Number(d.accuracy) || 0);
+                ctx.beginPath(); ctx.arc(x, ay, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#f59e0b';
+                const sy = yForScore(Number(d.score) || 0);
+                ctx.beginPath(); ctx.arc(x, sy, 3, 0, Math.PI * 2); ctx.fill();
             });
 
-            drawHistoryChart(history);
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillRect(pad.left, height - 16, 12, 4);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px sans-serif';
+            ctx.fillText('Accuracy (%)', pad.left + 16, height - 12);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(pad.left + 100, height - 16, 12, 4);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('Score (abs)', pad.left + 116, height - 12);
         }
 
-        function openHistoryDashboard() {
-            renderHistoryDashboard();
-            document.getElementById('history-overlay').style.display = 'flex';
+function renderHistoryOverlay() {
+            const history = loadSessionHistory();
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = '';
+
+            const completed = history.filter(h => h && h.date);
+
+            document.getElementById('analytics-sessions').innerText = completed.length;
+            const highScore = completed.length ? Math.max(...completed.map(h => Number(h.score) || 0)) : 0;
+            const peakLevel = completed.length ? Math.max(...completed.map(h => Number(h.maxLevel) || 0)) : 0;
+            document.getElementById('analytics-high-score').innerText = highScore;
+            document.getElementById('analytics-peak-level').innerText = `Lv ${peakLevel}`;
+            
+            const totalAccSum = completed.reduce((sum, h) => sum + (Number(h.accuracy) || 0), 0);
+            const avgAcc = completed.length ? Math.round(totalAccSum / completed.length) : 0;
+            document.getElementById('analytics-avg-accuracy').innerText = `${avgAcc}%`;
+
+            const rows = completed.slice().reverse();
+            rows.forEach(log => {
+                const tr = document.createElement('tr');
+                const ds = new Date(log.date);
+                const mm = String(ds.getMonth() + 1).padStart(2, '0');
+                const dd = String(ds.getDate()).padStart(2, '0');
+                const hr = String(ds.getHours()).padStart(2, '0');
+                const mn = String(ds.getMinutes()).padStart(2, '0');
+                tr.innerHTML = `
+                    <td>${mm}/${dd} ${hr}:${mn}</td>
+                    <td>${Number(log.score) || 0}</td>
+                    <td>${Number(log.accuracy) || 0}%</td>
+                    <td>${Number(log.maxLevel) || 0}</td>
+                    <td>${Number(log.totalTrials) || 0}</td>
+                    <td>${Number(log.averageResponseTime) || 0}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            drawHistoryChart(completed);
         }
 
-        function closeHistoryDashboard() {
-            document.getElementById('history-overlay').style.display = 'none';
-        }
-
-
         // ============================================================
-        // ROTATION
+        // EVENT LISTENERS & ANIMATION LOOP
         // ============================================================
 
-        const enableRotationChk =
-            document.getElementById(
-                'chk-speed'
-            );
+        renderer.domElement.addEventListener('pointerdown', onPointerDown);
+        renderer.domElement.addEventListener('pointermove', onPointerMove);
+        renderer.domElement.addEventListener('pointerup', onPointerUp);
 
-
-        // ============================================================
-        // RENDER LOOP
-        // ============================================================
-
-        function animate() {
-
-            requestAnimationFrame(
-                animate
-            );
-
-
-            /*
-             * Continuous shape rotation.
-             */
-
-            if (
-                enableRotationChk.checked && !sessionPaused
-            ) {
-
-                const currentSpeedMultiplier =
-                    Number(
-                        document
-                            .getElementById(
-                                'rotation-speed'
-                            )
-                            .value
-                    ) /
-                    100;
-
-
-                shapesData.forEach(
-                    item => {
-
-                        item.innerGroup
-                            .rotation.x +=
-                            item.rotVelocity.x *
-                            currentSpeedMultiplier;
-
-
-                        item.innerGroup
-                            .rotation.y +=
-                            item.rotVelocity.y *
-                            currentSpeedMultiplier;
-
-
-                        item.innerGroup
-                            .rotation.z +=
-                            item.rotVelocity.z *
-                            currentSpeedMultiplier;
-
-                    }
-                );
+        document.getElementById('btn-start').addEventListener('click', startSession);
+        document.getElementById('btn-session-toggle').addEventListener('click', () => {
+            if (sessionActive) {
+                stopSession();
+            } else {
+                startSession();
             }
-
-
-            /*
-             * Required because damping is enabled.
-             */
-
-            if (!sessionPaused) {
-                controls.update();
-            }
-
-
-            renderer.render(
-                scene,
-                camera
-            );
-        }
-
-
-        // ============================================================
-        // RESIZE
-        // ============================================================
-
-        function handleResize() {
-
-            updateResponsiveLayout();
-
-
-            /*
-             * Keep currently active shapes attached to their new
-             * responsive grid positions.
-             */
-
-            shapesData.forEach(
-                (item, index) => {
-
-                    const pos =
-                        gridPositions[
-                            index
-                        ];
-
-
-                    if (
-                        pos
-                    ) {
-
-                        item
-                            .containerGroup
-                            .position.set(
-
-                                pos.x,
-
-                                pos.y,
-
-                                pos.z
-
-                            );
-
-                    }
-                }
-            );
-        }
-
-
-        window.addEventListener(
-            'resize',
-            handleResize
-        );
-
-
-        /*
-         * visualViewport catches mobile browser viewport changes,
-         * including some address-bar/orientation changes that do not
-         * behave exactly like a normal desktop resize.
-         */
-
-        if (
-            window.visualViewport
-        ) {
-
-            window.visualViewport.addEventListener(
-                'resize',
-                handleResize
-            );
-
-        }
-
-
-        // ============================================================
-        // POINTER EVENTS
-        // ============================================================
-
-        renderer.domElement.addEventListener(
-            'pointerdown',
-            onPointerDown,
-            {
-                passive: true
-            }
-        );
-
-
-        renderer.domElement.addEventListener(
-            'pointermove',
-            onPointerMove,
-            {
-                passive: true
-            }
-        );
-
-
-        renderer.domElement.addEventListener(
-            'pointerup',
-            onPointerUp,
-            {
-                passive: true
-            }
-        );
-
-
-        renderer.domElement.addEventListener(
-            'pointercancel',
-            () => {
-
-                pointerDownPosition =
-                    null;
-
-                pointerDragged =
-                    false;
-
-            },
-            {
-                passive: true
-            }
-        );
-
-
-        // ============================================================
-        // BUTTONS
-        // ============================================================
-
-        document
-            .getElementById(
-                'btn-start'
-            )
-            .addEventListener(
-                'click',
-                startSession
-            );
-
-
-        document
-            .getElementById(
-                'btn-restart'
-            )
-            .addEventListener(
-                'click',
-                startSession
-            );
-
-
-        document
-            .getElementById(
-                'btn-session-toggle'
-            )
-            .addEventListener(
-                'click',
-                () => {
-
-                    if (
-                        sessionActive
-                    ) {
-
-                        stopSession();
-
-                    } else {
-
-                        startSession();
-
-                    }
-
-                }
-            );
-
-
+        });
         document.getElementById('btn-pause').addEventListener('click', () => {
-            if (sessionPaused) resumeSession();
-            else pauseSession();
-        });
-
-        document.getElementById('btn-resume').addEventListener('click', resumeSession);
-        document.getElementById('btn-history').addEventListener('click', openHistoryDashboard);
-        document.getElementById('btn-close-history').addEventListener('click', closeHistoryDashboard);
-
-        // Keep Escape convenient for closing analytics, without affecting
-        // the gameplay pause state.
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && document.getElementById('history-overlay').style.display === 'flex') {
-                closeHistoryDashboard();
+            if (sessionPaused) {
+                resumeSession();
+            } else {
+                pauseSession();
             }
         });
+        document.getElementById('btn-resume').addEventListener('click', resumeSession);
+        document.getElementById('btn-history').addEventListener('click', () => {
+            renderHistoryOverlay();
+            document.getElementById('history-overlay').style.display = 'flex';
+        });
+        document.getElementById('btn-close-history').addEventListener('click', () => {
+            document.getElementById('history-overlay').style.display = 'none';
+        });
+        document.getElementById('btn-settings').addEventListener('click', () => {
+            document.getElementById('settings-panel').classList.toggle('open');
+        });
+        document.getElementById('btn-restart').addEventListener('click', () => {
+            document.getElementById('end-overlay').style.display = 'none';
+            startSession();
+        });
+        document.getElementById('rotation-speed').addEventListener('input', updateRotationSpeedLabel);
 
-        // ============================================================
-        // SETTINGS
-        // ============================================================
+        window.addEventListener('resize', updateResponsiveLayout);
 
-        document
-            .getElementById(
-                'rotation-speed'
-            )
-            .addEventListener(
-                'input',
-                updateRotationSpeedLabel
-            );
+        let lastTime = 0;
+        function animate(time) {
+            requestAnimationFrame(animate);
+            const delta = (time - lastTime) * 0.001;
+            lastTime = time;
 
+            if (sessionActive && !sessionPaused) {
+                shapesData.forEach(shape => {
+                    shape.innerGroup.rotation.x += shape.rotVelocity.x * baseRotationMultiplier;
+                    shape.innerGroup.rotation.y += shape.rotVelocity.y * baseRotationMultiplier;
+                    shape.innerGroup.rotation.z += shape.rotVelocity.z * baseRotationMultiplier;
+                });
+            }
 
-        document
-            .getElementById(
-                'session-minutes'
-            )
-            .addEventListener(
-                'change',
-                event => {
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        requestAnimationFrame(animate);
+</script>
 
-                    let value =
-                        Number(
-                            event.target.value
-                        );
+<style>
+  .settings-panel-container {
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 9999;
+  }
 
-
-                    if (
-                        !Number.isFinite(
-                            value
-                        )
-                    ) {
-
-                        value = 2;
-
-                    }
-
-
-                    value =
-                        Math.max(
-                            1,
-                            Math.min(
-                                60,
-                                Math.round(
-                                    value
-                                )
-                            )
-                        );
-
-
-                    event.target.value =
-                        value;
-
-                }
-            );
-
-
-        // ============================================================
-        // INITIAL STATE
-        // ============================================================
-
-        updateRotationSpeedLabel();
-
-        updateDashboard();
-
-        updateResponsiveLayout();
-
-
-        // ============================================================
-        // START RENDERING
-        // ============================================================
-
-        animate();
-
-    </script>
+  .navbar-settings-button {
+    z-index: 10000;
+  }
+</style>
 
 </body>
-
 </html>
