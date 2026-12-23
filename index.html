@@ -873,6 +873,53 @@
                 >
                 Adaptive Difficulty
             </label>
+
+            <div class="settings-control">
+
+                <span style="white-space: normal; line-height: 1.3;">
+                    Consecutive Wins to Level Up
+                </span>
+
+                <input
+                    type="number"
+                    id="wins-to-level-up"
+                    min="1"
+                    max="50"
+                    value="2"
+                    step="1"
+                    style="flex-shrink: 0;"
+                    aria-label="Consecutive wins to level up"
+                >
+
+            </div>
+
+            <div class="settings-control">
+
+                <span style="white-space: normal; line-height: 1.3;">
+                    Consecutive Misses to Level Down
+                </span>
+
+                <input
+                    type="number"
+                    id="misses-to-level-down"
+                    min="1"
+                    max="50"
+                    value="3"
+                    step="1"
+                    style="flex-shrink: 0;"
+                    aria-label="Consecutive misses to level down"
+                >
+
+            </div>
+
+
+            <label>
+                <input
+                    type="checkbox"
+                    id="chk-constant-items"
+                >
+                Constant Item Count
+            </label>
             
             <div class="settings-control">
 
@@ -888,6 +935,24 @@
                     value="0"
                     step="1"
                     aria-label="Starting Level"
+                >
+
+            </div>
+
+            <div class="settings-control">
+
+                <span>
+                    Rotating Items
+                </span>
+
+                <input
+                    type="number"
+                    id="item-count"
+                    min="6"
+                    max="30"
+                    value="6"
+                    step="2"
+                    aria-label="Number of rotating items"
                 >
 
             </div>
@@ -1299,6 +1364,9 @@
         let adaptiveLevel = 0;
 
         let adaptiveHistory = [];
+
+        let levelWinStreak = 0;
+        let levelLossStreak = 0;
         
         let consecutiveWins = 0;
         let consecutiveLosses = 0;
@@ -1620,7 +1688,13 @@
          * viewport aspect ratio.
          */
 
-        function updateResponsiveLayout() {
+        function updateResponsiveLayout(itemCount) {
+
+            const targetCount =
+                Number.isFinite(itemCount) && itemCount >= 6
+                    ? itemCount
+                    : (shapesData.length >= 6 ? shapesData.length : getEffectiveItemCount());
+
 
             const width =
                 Math.max(
@@ -1685,117 +1759,168 @@
                 );
 
 
-            /*
-             * Responsive column spacing.
-             *
-             * Portrait screens automatically contract.
-             */
+            if (targetCount === 6) {
 
-            const columnSpread =
-                Math.min(
+                /*
+                 * Responsive column spacing.
+                 *
+                 * Portrait screens automatically contract.
+                 */
 
-                    6.9,
+                const columnSpread =
+                    Math.min(
 
-                    Math.max(
-                        2.25,
-                        safeWidth * 0.72
-                    )
+                        6.9,
 
-                );
+                        Math.max(
+                            2.25,
+                            safeWidth * 0.72
+                        )
 
-
-            /*
-             * Responsive row spacing.
-             */
-
-            const rowSpread =
-                Math.min(
-
-                    3.65,
-
-                    Math.max(
-                        1.9,
-                        safeHeight * 0.48
-                    )
-
-                );
+                    );
 
 
-            gridPositions = [
+                /*
+                 * Responsive row spacing.
+                 */
 
-                {
-                    x: -columnSpread,
-                    y: rowSpread,
-                    z: 0
-                },
+                const rowSpread =
+                    Math.min(
 
-                {
-                    x: 0,
-                    y: rowSpread,
-                    z: 0
-                },
+                        3.65,
 
-                {
-                    x: columnSpread,
-                    y: rowSpread,
-                    z: 0
-                },
+                        Math.max(
+                            1.9,
+                            safeHeight * 0.48
+                        )
 
-                {
-                    x: -columnSpread,
-                    y: -rowSpread,
-                    z: 0
-                },
+                    );
 
-                {
-                    x: 0,
-                    y: -rowSpread,
-                    z: 0
-                },
 
-                {
-                    x: columnSpread,
-                    y: -rowSpread,
-                    z: 0
+                gridPositions = [
+
+                    {
+                        x: -columnSpread,
+                        y: rowSpread,
+                        z: 0
+                    },
+
+                    {
+                        x: 0,
+                        y: rowSpread,
+                        z: 0
+                    },
+
+                    {
+                        x: columnSpread,
+                        y: rowSpread,
+                        z: 0
+                    },
+
+                    {
+                        x: -columnSpread,
+                        y: -rowSpread,
+                        z: 0
+                    },
+
+                    {
+                        x: 0,
+                        y: -rowSpread,
+                        z: 0
+                    },
+
+                    {
+                        x: columnSpread,
+                        y: -rowSpread,
+                        z: 0
+                    }
+
+                ];
+
+
+                /*
+                 * Responsive shape size.
+                 *
+                 * This is especially important on portrait displays
+                 * because the generated 3D structures themselves can
+                 * occupy multiple world units.
+                 */
+
+                const horizontalCell =
+                    (
+                        columnSpread * 2
+                    ) / 3;
+
+
+                const verticalCell =
+                    rowSpread * 2;
+
+
+                responsiveShapeLimit =
+                    Math.min(
+
+                        4.8,
+
+                        Math.max(
+                            1.7,
+                            horizontalCell * 0.78
+                        ),
+
+                        Math.max(
+                            1.7,
+                            verticalCell * 0.70
+                        )
+
+                    );
+
+            } else {
+
+                const targetRatio = safeWidth / safeHeight;
+                let bestCols = Math.ceil(Math.sqrt(targetCount * targetRatio));
+                let bestRows = Math.ceil(targetCount / bestCols);
+                let bestScore = Infinity;
+
+                for (let c = 1; c <= targetCount; c++) {
+                    const r = Math.ceil(targetCount / c);
+                    const emptySlots = c * r - targetCount;
+                    const ratioDiff = Math.abs(Math.log((c / r) / targetRatio));
+                    const emptyPenalty = (emptySlots / targetCount) * 1.5;
+                    const layoutScore = ratioDiff + emptyPenalty;
+
+                    if (layoutScore < bestScore) {
+                        bestScore = layoutScore;
+                        bestCols = c;
+                        bestRows = r;
+                    }
                 }
 
-            ];
+                const cellW = (safeWidth * 2) / bestCols;
+                const cellH = (safeHeight * 2) / bestRows;
 
+                gridPositions = [];
 
-            /*
-             * Responsive shape size.
-             *
-             * This is especially important on portrait displays
-             * because the generated 3D structures themselves can
-             * occupy multiple world units.
-             */
+                for (let i = 0; i < targetCount; i++) {
+                    const row = Math.floor(i / bestCols);
+                    const col = i % bestCols;
+                    const itemsInRow =
+                        row === bestRows - 1
+                            ? targetCount - row * bestCols
+                            : bestCols;
 
-            const horizontalCell =
-                (
-                    columnSpread * 2
-                ) / 3;
+                    gridPositions.push({
+                        x: (col - (itemsInRow - 1) / 2) * cellW,
+                        y: ((bestRows - 1) / 2 - row) * cellH,
+                        z: 0
+                    });
+                }
 
-
-            const verticalCell =
-                rowSpread * 2;
-
-
-            responsiveShapeLimit =
-                Math.min(
-
-                    4.8,
-
-                    Math.max(
-                        1.7,
-                        horizontalCell * 0.78
-                    ),
-
-                    Math.max(
-                        1.7,
-                        verticalCell * 0.70
-                    )
-
-                );
+                responsiveShapeLimit =
+                    Math.min(
+                        4.8,
+                        Math.max(0.8, cellW * 0.70),
+                        Math.max(0.8, cellH * 0.65)
+                    );
+            }
 
 
             renderer.setSize(
@@ -2071,16 +2196,38 @@
         // DIFFICULTY
         // ============================================================
 
+        function getConfiguredItemCount() {
+            const input = document.getElementById('item-count');
+            let count = parseInt(input ? input.value : '6', 10);
+            if (!Number.isFinite(count)) count = 6;
+            return Math.max(6, Math.min(30, Math.round(count / 2) * 2));
+        }
+
+        function getEffectiveItemCount(level = adaptiveLevel) {
+            const baseCount = getConfiguredItemCount();
+            const adaptiveEnabled = document.getElementById('chk-adaptive').checked;
+            const constantItems = document.getElementById('chk-constant-items').checked;
+
+            if (!adaptiveEnabled || constantItems) {
+                return baseCount;
+            }
+
+            const extraItems = Math.floor(level / 2) * 2;
+            return Math.min(baseCount + extraItems, 30);
+        }
+
         function getDifficultySettings() {
 
             const adaptiveEnabled = document.getElementById('chk-adaptive').checked;
             const manualSpeed = baseRotationMultiplier;
             const userTrialTime = parseInt(document.getElementById('trial-seconds').value, 10) || 15;
+            const numItems = getEffectiveItemCount(adaptiveLevel);
 
             if (!adaptiveEnabled) {
                 return {
                     level: adaptiveLevel, 
                     numCubes: Math.min(10 + adaptiveLevel * 2, 30),
+                    numItems,
                     speedScale: (0.008 + adaptiveLevel * 0.0012) * manualSpeed,
                     trialSeconds: userTrialTime
                 };
@@ -2092,6 +2239,7 @@
             return {
                 level: adaptiveLevel,
                 numCubes: Math.min(10 + adaptiveLevel * 2, 30),
+                numItems,
                 speedScale: (0.008 + adaptiveLevel * 0.0012) * manualSpeed,
                 trialSeconds: finalTrialSeconds
             };
@@ -2101,6 +2249,20 @@
         // ============================================================
         // ADAPTIVE DIFFICULTY
         // ============================================================
+
+        function getWinsToLevelUp() {
+            const input = document.getElementById('wins-to-level-up');
+            let value = parseInt(input ? input.value : '2', 10);
+            if (!Number.isFinite(value)) value = 2;
+            return Math.max(1, Math.min(50, value));
+        }
+
+        function getMissesToLevelDown() {
+            const input = document.getElementById('misses-to-level-down');
+            let value = parseInt(input ? input.value : '3', 10);
+            if (!Number.isFinite(value)) value = 3;
+            return Math.max(1, Math.min(50, value));
+        }
 
         function updateAdaptiveDifficulty(
             wasCorrect,
@@ -2120,111 +2282,49 @@
             }
 
 
-            const currentSettings =
-                getDifficultySettings();
+            const winsNeeded =
+                getWinsToLevelUp();
 
 
-            const responseRatio =
-                timedOut
-
-                    ? 1
-
-                    : Math.min(
-
-                        responseMs /
-                            (
-                                currentSettings
-                                    .trialSeconds *
-                                1000
-                            ),
-
-                        1
-
-                    );
+            const missesNeeded =
+                getMissesToLevelDown();
 
 
-            adaptiveHistory.push({
+            if (wasCorrect) {
 
-                correct:
-                    wasCorrect,
+                levelWinStreak++;
 
-                ratio:
-                    responseRatio,
-
-                timedOut
-
-            });
+                levelLossStreak = 0;
 
 
-            if (
-                adaptiveHistory.length >
-                5
-            ) {
+                if (levelWinStreak >= winsNeeded) {
 
-                adaptiveHistory.shift();
+                    adaptiveLevel =
+                        Math.min(
+                            adaptiveLevel + 1,
+                            30
+                        );
 
-            }
+                    levelWinStreak = 0;
+                }
 
+            } else {
 
-            if (
-                adaptiveHistory.length <
-                3
-            ) {
+                levelLossStreak++;
 
-                return;
-
-            }
+                levelWinStreak = 0;
 
 
-            const correctRate =
-                adaptiveHistory.filter(
-                    r => r.correct
-                ).length /
-                adaptiveHistory.length;
+                if (levelLossStreak >= missesNeeded) {
 
+                    adaptiveLevel =
+                        Math.max(
+                            adaptiveLevel - 1,
+                            0
+                        );
 
-            const averageRatio =
-                adaptiveHistory.reduce(
-                    (sum, r) =>
-                        sum + r.ratio,
-                    0
-                ) /
-                adaptiveHistory.length;
-
-
-            const recentTimeout =
-                adaptiveHistory[
-                    adaptiveHistory.length - 1
-                ].timedOut;
-
-
-            if (
-                correctRate >= 0.8 &&
-                averageRatio <= 0.70
-            ) {
-
-                adaptiveLevel =
-                    Math.min(
-                        adaptiveLevel + 1,
-                        30
-                    );
-
-
-                adaptiveHistory = [];
-
-            } else if (
-                recentTimeout ||
-                correctRate <= 0.40
-            ) {
-
-                adaptiveLevel =
-                    Math.max(
-                        adaptiveLevel - 1,
-                        0
-                    );
-
-
-                adaptiveHistory = [];
+                    levelLossStreak = 0;
+                }
             }
         }
 
@@ -2425,31 +2525,39 @@
 
             const settings = getDifficultySettings();
             const numCubes = settings.numCubes;
+            const numItems = settings.numItems;
+            const numDistractors = numItems - 2;
+
+            updateResponsiveLayout(numItems);
 
             let pathA = generateComplexPath(numCubes);
 
-            const acceptedPaths = [pathA];
+            const acceptedOrientations = new Set(getNormalizedOrientations(pathA));
             const distractorPaths = [];
+            const maxAttempts = Math.max(100, numDistractors * 30);
+            let attempts = 0;
 
-            while (distractorPaths.length < 4) {
+            while (distractorPaths.length < numDistractors && attempts < maxAttempts) {
+                attempts++;
                 const candidate = generateComplexPath(numCubes);
-                const conflicts = acceptedPaths.some(existing =>
-                    areRotationallyEqual(candidate, existing)
+                const candidateOrientations = getNormalizedOrientations(candidate);
+                const conflicts = candidateOrientations.some(key =>
+                    acceptedOrientations.has(key)
                 );
 
                 if (conflicts) continue;
 
                 distractorPaths.push(candidate);
-                acceptedPaths.push(candidate);
+                candidateOrientations.forEach(key => acceptedOrientations.add(key));
             }
 
             const pathDefs = [
                 { path: pathA, matchId: 'TARGET_A' },
                 { path: pathA, matchId: 'TARGET_A' },
-                { path: distractorPaths[0], matchId: 'DISTRACTOR_B' },
-                { path: distractorPaths[1], matchId: 'DISTRACTOR_C' },
-                { path: distractorPaths[2], matchId: 'DISTRACTOR_D' },
-                { path: distractorPaths[3], matchId: 'DISTRACTOR_E' }
+                ...distractorPaths.map((path, i) => ({
+                    path,
+                    matchId: `DISTRACTOR_${i + 1}`
+                }))
             ];
 
             pathDefs.sort(() => Math.random() - 0.5);
@@ -3122,6 +3230,9 @@
             // Fetch explicitly selected starting level from UI Setting
             adaptiveLevel = parseInt(document.getElementById('start-level').value, 10) || 0;
 
+            levelWinStreak = 0;
+            levelLossStreak = 0;
+
             consecutiveWins = 0;
             
             consecutiveLosses = 0;
@@ -3361,7 +3472,7 @@
             peakLevelThisSession = Math.max(peakLevelThisSession, adaptiveLevel);
 
             document.getElementById('end-summary').innerText =
-                `Total Solved: ${score} | Accuracy: ${acc}\% \vert{} Trials:${totalAttempts} | Time: ${completedMins}:${completedSecs}`;
+    `Total Solved: ${score} | Accuracy: ${acc}% | Trials: ${totalAttempts} | Time: ${completedMins}:${completedSecs}`;
 
             if (!sessionLogSaved) {
                 saveSessionLog({
@@ -3571,6 +3682,15 @@ function renderHistoryOverlay() {
             startSession();
         });
         document.getElementById('rotation-speed').addEventListener('input', updateRotationSpeedLabel);
+        document.getElementById('wins-to-level-up').addEventListener('change', (e) => {
+            e.target.value = getWinsToLevelUp();
+        });
+        document.getElementById('misses-to-level-down').addEventListener('change', (e) => {
+            e.target.value = getMissesToLevelDown();
+        });
+        document.getElementById('item-count').addEventListener('change', (e) => {
+            e.target.value = getConfiguredItemCount();
+        });
 
         window.addEventListener('resize', updateResponsiveLayout);
 
