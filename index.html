@@ -885,7 +885,7 @@
                     id="wins-to-level-up"
                     min="1"
                     max="50"
-                    value="2"
+                    value="3"
                     step="1"
                     style="flex-shrink: 0;"
                     aria-label="Consecutive wins to level up"
@@ -1016,6 +1016,10 @@
                     aria-label="Session duration in minutes"
                 >
 
+            </div>
+
+            <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--card-border); text-align: center; font-size: 10px; font-weight: 600; letter-spacing: 1.5px; color: var(--text-muted);">
+                ENGINEERED BY TURPENSTEIN
             </div>
 
         </div>
@@ -2252,8 +2256,8 @@
 
         function getWinsToLevelUp() {
             const input = document.getElementById('wins-to-level-up');
-            let value = parseInt(input ? input.value : '2', 10);
-            if (!Number.isFinite(value)) value = 2;
+            let value = parseInt(input ? input.value : '3', 10);
+            if (!Number.isFinite(value)) value = 3;
             return Math.max(1, Math.min(50, value));
         }
 
@@ -3472,7 +3476,7 @@
             peakLevelThisSession = Math.max(peakLevelThisSession, adaptiveLevel);
 
             document.getElementById('end-summary').innerText =
-    `Total Solved: ${score} | Accuracy: ${acc}% | Trials: ${totalAttempts} | Time: ${completedMins}:${completedSecs}`;
+                `Total Solved: ${score} | Accuracy: ${acc}% | Trials: ${totalAttempts} | Time: ${completedMins}:${completedSecs}`;
 
             if (!sessionLogSaved) {
                 saveSessionLog({
